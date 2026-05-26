@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Receiver Requests — Zero Hunger{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>📋 Food Requests from Receivers</h1>
+    <p class="page-sub">Find receivers near you who need food — contact them directly</p>
+  </div>
+  <a href="{{ url_for('donor_home') }}" class="btn btn-outline">← My Donations</a>
+</div>
+
+<!-- Location & Radius Filter -->
+<div class="location-box">
+  <span style="font-size:1.5rem;">📡</span>
+  <div style="flex:1;">
+    <p style="margin:0;font-weight:600;">Enable location to find nearby receivers</p>
+    <p style="margin:0.2rem 0 0;font-size:0.82rem;color:var(--muted);">Sort results by distance from your location</p>
+  </div>
+  <button class="btn btn-sm btn-primary" onclick="detectAndFilter()">📍 Find Nearby</button>
+</div>
+
+<!-- Filter Bar -->
+<form method="GET" action="{{ url_for('donor_view_requests') }}">
+  <input type="hidden" name="lat" id="lat-input" value="{{ user_lat or '' }}"/>
+  <input type="hidden" name="lng" id="lng-input" value="{{ user_lng or '' }}"/>
+  <div class="filter-bar">
+    <div class="form-group">
+      <label>Search Food</label>
+      <input type="text" name="food" value="{{ food_filter }}" placeholder="e.g. rice, bread…"/>
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select name="status">
+        <option value="">All Statuses</option>
+        <option value="open"      {% if status_filter=='open' %}selected{% endif %}>Open</option>
+        <option value="fulfilled" {% if status_filter=='fulfilled' %}selected{% endif %}>Fulfilled</option>
+        <option value="closed"    {% if status_filter=='closed' %}selected{% endif %}>Closed</option>
+      </select>
+    </div>
+    {% if user_lat %}
+    <div class="form-group">
+      <label>Radius (km)</label>
+      <select name="radius">
+        {% for r in [5,10,20,50,100] %}
+        <option value="{{ r }}" {% if radius|int == r %}selected{% endif %}>{{ r }} km</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm" style="margin-top:1.4rem;">🔍 Filter</button>
+      <a href="{{ url_for('donor_view_requests') }}" class="btn btn-outline btn-sm" style="margin-left:0.5rem;margin-top:1.4rem;">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+  <p style="color:var(--muted);font-size:0.88rem;">
+    Showing <strong>{{ items|length }}</strong> request(s)
+    {% if user_lat %} within <strong>{{ radius }} km</strong>{% endif %}
+  </p>
+</div>
+
+{% if items %}
+  {% for item in items %}
+  {% set r = item.req %}
+  <div class="listing-card">
+    <div class="listing-card-header">
+      <div>
+        <div class="listing-title">🙏 {{ r.food_needed }}</div>
+        <div class="listing-meta">
+          {% if r.organization %}<strong>{{ r.organization }}</strong> · {% endif %}
+          {{ r.requester_name }} ·
+          <span class="badge badge-{{ 'green' if r.status=='open' else 'grey' if r.status=='fulfilled' else 'red' }}">
+            {{ r.status.upper() }}
+          </span>
+          · Posted {{ r.created_at.strftime('%d %b %Y') }}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        {% if item.distance is not none %}
+        <span class="dist-pill">📍 {{ item.distance }} km away</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="listing-grid">
+      <div class="listing-field">
+        <div class="lf-label">Quantity Needed</div>
+        <div class="lf-val">{{ r.quantity }} {{ r.unit }}</div>
+      </div>
+      <div class="listing-field">
+        <div class="lf-label">Needed By</div>
+        <div class="lf-val">{{ r.needed_by.strftime('%d %b %Y %H:%M') }}</div>
+      </div>
+      <div class="listing-field">
+        <div class="lf-label">Location</div>
+        <div class="lf-val">{{ r.address[:50] }}{% if r.address|length > 50 %}…{% endif %}</div>
+      </div>
+      {% if r.notes %}
+      <div class="listing-field">
+        <div class="lf-label">Notes</div>
+        <div class="lf-val">{{ r.notes[:60] }}{% if r.notes|length > 60 %}…{% endif %}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="listing-contact">
+      <span style="font-weight:600;color:var(--dark);">📞 Contact Receiver:</span>
+      <a href="tel:{{ r.contact_phone }}">{{ r.contact_phone }}</a>
+      <span style="color:var(--muted);">· {{ r.contact_name }}</span>
+      {% if r.contact_email %}
+      <a href="mailto:{{ r.contact_email }}">✉️ {{ r.contact_email }}</a>
+      {% endif %}
+      {% if item.distance is not none %}
+      <a href="https://www.google.com/maps?q={{ r.latitude }},{{ r.longitude }}" target="_blank" style="margin-left:auto;">
+        🗺️ View on Map
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state">
+  <span class="icon">🔍</span>
+  <h3>No requests found</h3>
+  <p>Try adjusting filters or increasing the radius.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function detectAndFilter() {
+    if (!navigator.geolocation) { alert('Geolocation not supported.'); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+      document.getElementById('lat-input').value = pos.coords.latitude;
+      document.getElementById('lng-input').value = pos.coords.longitude;
+      document.querySelector('form').submit();
+    }, err => alert('Location error: ' + err.message));
+  }
+</script>
+{% endblock %}

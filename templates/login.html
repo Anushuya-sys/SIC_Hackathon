@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Login — Zero Hunger{% endblock %}
+{% block content %}
+<div style="max-width:420px;margin:3rem auto;">
+  <div style="text-align:center;margin-bottom:2rem;">
+    <div style="font-size:3rem;margin-bottom:0.5rem;">🔐</div>
+    <h1 style="font-size:1.8rem;">Welcome Back</h1>
+    <p style="color:var(--muted);margin-top:0.4rem;">Log in to your Zero Hunger account</p>
+  </div>
+
+  <div class="card">
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" required placeholder="you@example.com" autofocus/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="Your password"/>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.85rem;">
+        Log In →
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:1.2rem;font-size:0.9rem;color:var(--muted);">
+      New here? <a href="{{ url_for('register') }}" style="color:var(--green);font-weight:600;">Create account →</a>
+    </p>
+  </div>
+
+  <div class="card" style="margin-top:1rem;background:#fafafa;">
+    <h3 style="font-size:0.9rem;margin-bottom:0.5rem;color:var(--muted);">🔑 Admin Login</h3>
+    <p style="font-size:0.82rem;color:var(--muted);">Use the admin email and password configured in your <code>.env</code> file.</p>
+  </div>
+</div>
+{% endblock %}

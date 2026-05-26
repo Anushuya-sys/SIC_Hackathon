@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Register — Zero Hunger{% endblock %}
+{% block content %}
+<div style="max-width:540px;margin:2rem auto;">
+  <div style="text-align:center;margin-bottom:2rem;">
+    <div style="font-size:3rem;margin-bottom:0.5rem;">🌱</div>
+    <h1 style="font-size:1.8rem;">Create Account</h1>
+    <p style="color:var(--muted);margin-top:0.4rem;">Join the Zero Hunger platform</p>
+  </div>
+
+  <!-- Role Selector -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;" id="role-selector">
+    <div class="role-card" data-role="donor" onclick="selectRole('donor')"
+         style="border:2px solid var(--border);border-radius:14px;padding:1.5rem;text-align:center;cursor:pointer;transition:all 0.2s;">
+      <div style="font-size:2.5rem;margin-bottom:0.6rem;">🍽️</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--dark);">I'm a Donor</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-top:0.3rem;">I have food to share</div>
+    </div>
+    <div class="role-card" data-role="receiver" onclick="selectRole('receiver')"
+         style="border:2px solid var(--border);border-radius:14px;padding:1.5rem;text-align:center;cursor:pointer;transition:all 0.2s;">
+      <div style="font-size:2.5rem;margin-bottom:0.6rem;">🙏</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--dark);">I'm a Receiver</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-top:0.3rem;">I need food assistance</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="POST" action="{{ url_for('register') }}">
+      <input type="hidden" name="role" id="role-input" value="{{ request.args.get('role', '') }}"/>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" name="name" required placeholder="Your full name"/>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" name="phone" placeholder="+91 98765 43210"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address *</label>
+        <input type="email" name="email" required placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Organization / NGO Name <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+        <input type="text" name="organization" placeholder="Hotel name, NGO, etc."/>
+      </div>
+      <div class="form-group">
+        <label>Password *</label>
+        <input type="password" name="password" required minlength="6" placeholder="Min. 6 characters"/>
+      </div>
+
+      <div id="role-warning" style="display:none;background:#fff3cd;border:1px solid #ffe082;border-radius:8px;padding:0.7rem 1rem;font-size:0.88rem;color:#856404;margin-bottom:1rem;">
+        ⚠️ Please select whether you are a Donor or Receiver above.
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.85rem;" onclick="return validateRole()">
+        Create Account 🚀
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:1.2rem;font-size:0.9rem;color:var(--muted);">
+      Already have an account? <a href="{{ url_for('login') }}" style="color:var(--green);font-weight:600;">Log in →</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const preRole = "{{ request.args.get('role', '') }}";
+  if (preRole) selectRole(preRole);
+
+  function selectRole(role) {
+    document.getElementById('role-input').value = role;
+    document.querySelectorAll('.role-card').forEach(c => {
+      const active = c.dataset.role === role;
+      c.style.borderColor  = active ? 'var(--green)' : 'var(--border)';
+      c.style.background   = active ? '#f0faf4'       : 'white';
+      c.style.boxShadow    = active ? '0 0 0 3px rgba(26,122,74,0.15)' : 'none';
+    });
+    document.getElementById('role-warning').style.display = 'none';
+  }
+
+  function validateRole() {
+    if (!document.getElementById('role-input').value) {
+      document.getElementById('role-warning').style.display = 'block';
+      return false;
+    }
+    return true;
+  }
+</script>
+{% endblock %}

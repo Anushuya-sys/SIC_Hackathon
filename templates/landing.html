@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Zero Hunger — Connect Donors & Receivers{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0d1f13 0%,#1a3a20 60%,#0d2f1a 100%);border-radius:20px;padding:4rem 3rem;margin-bottom:2.5rem;color:white;position:relative;overflow:hidden;">
+  <div style="position:absolute;right:-1rem;top:-1rem;font-size:12rem;opacity:0.06;line-height:1;user-select:none;">🌿</div>
+  <div style="position:absolute;left:2rem;bottom:-1rem;font-size:8rem;opacity:0.05;user-select:none;">🍽️</div>
+  <div style="position:relative;z-index:1;max-width:620px;">
+    <div style="display:inline-block;background:rgba(46,204,113,0.15);border:1px solid rgba(46,204,113,0.3);border-radius:20px;padding:0.3rem 1rem;font-size:0.82rem;color:#2ecc71;font-weight:600;letter-spacing:0.05em;margin-bottom:1.2rem;">🌱 FIGHTING HUNGER TOGETHER</div>
+    <h1 style="color:#2ecc71;font-size:3rem;line-height:1.15;margin-bottom:1rem;">Zero Hunger<br><span style="color:#f1c40f;">Resource Optimizer</span></h1>
+    <p style="color:#a8d5b5;font-size:1.05rem;line-height:1.7;margin-bottom:2rem;">Connecting food donors with receivers across your city. Real-time listings, smart location matching, and direct contact — making every meal count.</p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+      <a href="{{ url_for('register') }}?role=donor" class="btn btn-primary" style="font-size:1rem;padding:0.85rem 2rem;">🍽️ I Want to Donate</a>
+      <a href="{{ url_for('register') }}?role=receiver" class="btn btn-orange" style="font-size:1rem;padding:0.85rem 2rem;">🙏 I Need Food</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline" style="border-color:#a8d5b5;color:#a8d5b5;font-size:1rem;padding:0.85rem 2rem;">Login →</a>
+    </div>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="number">{{ stats.donations }}</div>
+    <div class="label">🍽️ Total Donations</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">{{ stats.available }}</div>
+    <div class="label">🟢 Available Now</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">{{ stats.open_requests }}</div>
+    <div class="label">🙏 Open Requests</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">{{ stats.users }}</div>
+    <div class="label">👥 Registered Users</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;">
+  <div class="card">
+    <div style="font-size:2.5rem;margin-bottom:0.8rem;">🤝</div>
+    <h3 style="margin-bottom:0.6rem;">For Donors</h3>
+    <p style="color:var(--muted);font-size:0.9rem;line-height:1.65;">Hotels, restaurants, NGOs, or individuals — list your surplus food with full details. Receivers near you can see and contact you directly.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-outline" style="margin-top:1rem;">Join as Donor →</a>
+  </div>
+  <div class="card">
+    <div style="font-size:2.5rem;margin-bottom:0.8rem;">🙏</div>
+    <h3 style="margin-bottom:0.6rem;">For Receivers</h3>
+    <p style="color:var(--muted);font-size:0.9rem;line-height:1.65;">Individuals, shelters, and organizations — post what you need or browse available donations nearby and reach out to donors directly.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-outline" style="margin-top:1rem;">Join as Receiver →</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-bottom:1.2rem;">📍 How Location Matching Works</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+    <div style="text-align:center;padding:1rem;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">📡</div>
+      <h3 style="font-size:0.95rem;margin-bottom:0.4rem;">GPS Detection</h3>
+      <p style="font-size:0.83rem;color:var(--muted);">Share your location and instantly see donations or requests sorted by distance.</p>
+    </div>
+    <div style="text-align:center;padding:1rem;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">🗺️</div>
+      <h3 style="font-size:0.95rem;margin-bottom:0.4rem;">Radius Filter</h3>
+      <p style="font-size:0.83rem;color:var(--muted);">Customize your search radius (5–100 km) to find matches within reach.</p>
+    </div>
+    <div style="text-align:center;padding:1rem;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">📞</div>
+      <h3 style="font-size:0.95rem;margin-bottom:0.4rem;">Direct Contact</h3>
+      <p style="font-size:0.83rem;color:var(--muted);">Contact information is displayed openly so donors and receivers can connect instantly.</p>
+    </div>
+    <div style="text-align:center;padding:1rem;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">⏰</div>
+      <h3 style="font-size:0.95rem;margin-bottom:0.4rem;">Expiry Alerts</h3>
+      <p style="font-size:0.83rem;color:var(--muted);">Automated scheduler marks expired donations, keeping listings accurate.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Populate stats dynamically
+  fetch('/api/stats').then(r => r.json()).catch(() => null);
+</script>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Donor Home — Zero Hunger{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>🤝 Welcome, {{ user.name }}!</h1>
+    <p class="page-sub">Manage your food donations below</p>
+  </div>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <a href="{{ url_for('donor_add') }}" class="btn btn-primary">+ Add Donation</a>
+    <a href="{{ url_for('donor_view_requests') }}" class="btn btn-outline">📋 View Receiver Requests</a>
+  </div>
+</div>
+
+<div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="number">{{ my_donations|length }}</div>
+    <div class="label">Total Donations</div>
+  </div>
+  <div class="stat-card">
+    <div class="number" style="color:#2ecc71;">{{ my_donations|selectattr('status','eq','available')|list|length }}</div>
+    <div class="label">🟢 Available</div>
+  </div>
+  <div class="stat-card">
+    <div class="number" style="color:#e67e22;">{{ my_donations|selectattr('status','eq','claimed')|list|length }}</div>
+    <div class="label">🟠 Claimed</div>
+  </div>
+  <div class="stat-card">
+    <div class="number" style="color:#e74c3c;">{{ my_donations|selectattr('status','eq','expired')|list|length }}</div>
+    <div class="label">🔴 Expired</div>
+  </div>
+  <div class="stat-card">
+    <div class="number" style="color:#8e44ad;">{{ pending_claims|length }}</div>
+    <div class="label">🔔 Pending Requests</div>
+  </div>
+</div>
+
+{% if pending_claims %}
+<div class="card" style="margin-bottom:1.5rem;border-left:4px solid #e67e22;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:0.5rem;">
+    <h2 style="color:#e67e22;">🔔 Incoming Claim Requests <span style="background:#e67e22;color:#fff;border-radius:20px;padding:0.1rem 0.6rem;font-size:0.85rem;">{{ pending_claims|length }}</span></h2>
+  </div>
+  {% for claim in pending_claims %}
+  <div style="border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1rem;background:#fffdf7;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <div style="font-weight:700;font-size:1rem;color:var(--dark);">
+          🙋 {{ claim.receiver.name }}
+          {% if claim.receiver.organization %}
+          <span style="font-weight:400;color:var(--muted);font-size:0.88rem;">· {{ claim.receiver.organization }}</span>
+          {% endif %}
+        </div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-top:0.2rem;">
+          Requested: <strong>{{ claim.donation.food_items }}</strong> ({{ claim.donation.quantity }} {{ claim.donation.unit }})
+          &nbsp;·&nbsp; {{ claim.created_at.strftime('%d %b %Y, %H:%M') }}
+        </div>
+        {% if claim.message %}
+        <div style="margin-top:0.5rem;padding:0.5rem 0.75rem;background:#f5f5f5;border-radius:6px;font-size:0.88rem;color:var(--dark);">
+          💬 "{{ claim.message }}"
+        </div>
+        {% endif %}
+        <div style="margin-top:0.4rem;font-size:0.83rem;color:var(--muted);">
+          📞 {{ claim.receiver.phone or 'No phone' }}
+          &nbsp;·&nbsp; ✉️ {{ claim.receiver.email }}
+        </div>
+      </div>
+      <form method="POST" action="{{ url_for('donor_accept_claim', claim_id=claim.id) }}"
+            onsubmit="return confirm('Accept this request? The donation will be marked as claimed.')">
+        <button type="submit" class="btn btn-primary btn-sm" style="background:#2ecc71;border-color:#2ecc71;">
+          ✅ Accept Request
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:0.5rem;">
+    <h2>My Donations</h2>
+    <a href="{{ url_for('donor_add') }}" class="btn btn-sm btn-primary">+ Add New</a>
+  </div>
+
+  {% if my_donations %}
+    {% for d in my_donations %}
+    <div class="listing-card">
+      <div class="listing-card-header">
+        <div>
+          <div class="listing-title">{{ d.food_items }}</div>
+          <div class="listing-meta">
+            <span class="badge badge-{{ 'green' if d.status=='available' else 'orange' if d.status=='claimed' else 'red' if d.status=='expired' else 'grey' }}">{{ d.status.upper() }}</span>
+            &nbsp;·&nbsp; {{ d.source_name }} ({{ d.source_type }})
+            &nbsp;·&nbsp; Listed {{ d.created_at.strftime('%d %b %Y') }}
+          </div>
+        </div>
+        <form method="POST" action="{{ url_for('donor_delete', did=d.id) }}"
+              onsubmit="return confirm('Remove this donation?')">
+          <button type="submit" class="btn btn-sm btn-outline-red">🗑️ Remove</button>
+        </form>
+      </div>
+
+      <div class="listing-grid">
+        <div class="listing-field">
+          <div class="lf-label">Quantity</div>
+          <div class="lf-val">{{ d.quantity }} {{ d.unit }}</div>
+        </div>
+        <div class="listing-field">
+          <div class="lf-label">Prepared</div>
+          <div class="lf-val">{{ d.prep_datetime.strftime('%d %b %H:%M') }}</div>
+        </div>
+        <div class="listing-field">
+          <div class="lf-label">Expires</div>
+          <div class="lf-val" {% if d.expiry_datetime < now() %}style="color:var(--red)"{% endif %}>{{ d.expiry_datetime.strftime('%d %b %H:%M') }}</div>
+        </div>
+        <div class="listing-field">
+          <div class="lf-label">Location</div>
+          <div class="lf-val">{{ d.address[:45] }}{% if d.address|length > 45 %}…{% endif %}</div>
+        </div>
+      </div>
+
+      <div class="listing-contact">
+        <span>📞 Contact: <a href="tel:{{ d.contact_phone }}">{{ d.contact_phone }}</a></span>
+        {% if d.contact_email %}
+        <span>✉️ <a href="mailto:{{ d.contact_email }}">{{ d.contact_email }}</a></span>
+        {% endif %}
+        <span style="color:var(--muted);font-size:0.82rem;">👤 {{ d.contact_name }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <span class="icon">🍽️</span>
+    <h3>No donations yet</h3>
+    <p>Click "Add Donation" to share your first food listing.</p>
+    <a href="{{ url_for('donor_add') }}" class="btn btn-primary" style="margin-top:1rem;">+ Add Donation</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

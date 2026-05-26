@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Access Denied — Zero Hunger{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:5rem 2rem;">
+  <div style="font-size:5rem;margin-bottom:1rem;">🚫</div>
+  <h1 style="font-size:2.5rem;margin-bottom:0.5rem;">Access Denied</h1>
+  <p style="color:var(--muted);font-size:1.1rem;margin-bottom:2rem;">
+    You don't have permission to view this page.
+  </p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">← Go Home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Browse Donations — Zero Hunger{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>🍽️ Available Food Donations</h1>
+    <p class="page-sub">Browse donations from donors — contact them directly to collect food</p>
+  </div>
+  <a href="{{ url_for('receiver_home') }}" class="btn btn-outline">← My Requests</a>
+</div>
+
+<!-- Location Box -->
+<div class="location-box">
+  <span style="font-size:1.5rem;">📡</span>
+  <div style="flex:1;">
+    <p style="margin:0;font-weight:600;">Enable location to find nearby donations</p>
+    <p style="margin:0.2rem 0 0;font-size:0.82rem;color:var(--muted);">Results sorted by distance from your location</p>
+  </div>
+  <button class="btn btn-sm btn-primary" onclick="detectAndFilter()">📍 Find Nearby</button>
+</div>
+
+<!-- Filter Bar -->
+<form method="GET" action="{{ url_for('receiver_view_donations') }}">
+  <input type="hidden" name="lat" id="lat-input" value="{{ user_lat or '' }}"/>
+  <input type="hidden" name="lng" id="lng-input" value="{{ user_lng or '' }}"/>
+  <div class="filter-bar">
+    <div class="form-group">
+      <label>Search Food</label>
+      <input type="text" name="food" value="{{ food_filter }}" placeholder="e.g. rice, biryani…"/>
+    </div>
+    <div class="form-group">
+      <label>Source Type</label>
+      <select name="source">
+        <option value="">All Sources</option>
+        <option value="hotel"     {% if source_filter=='hotel' %}selected{% endif %}>Hotel / Restaurant</option>
+        <option value="ngo"       {% if source_filter=='ngo' %}selected{% endif %}>NGO / Charity</option>
+        <option value="individual"{% if source_filter=='individual' %}selected{% endif %}>Individual</option>
+        <option value="event"     {% if source_filter=='event' %}selected{% endif %}>Event / Wedding</option>
+        <option value="corporate" {% if source_filter=='corporate' %}selected{% endif %}>Corporate / Office</option>
+        <option value="other"     {% if source_filter=='other' %}selected{% endif %}>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select name="status">
+        <option value="available" {% if status_filter=='available' %}selected{% endif %}>Available</option>
+        <option value="claimed"   {% if status_filter=='claimed' %}selected{% endif %}>Claimed</option>
+        <option value="expired"   {% if status_filter=='expired' %}selected{% endif %}>Expired</option>
+        <option value=""          {% if not status_filter %}selected{% endif %}>All</option>
+      </select>
+    </div>
+    {% if user_lat %}
+    <div class="form-group">
+      <label>Radius (km)</label>
+      <select name="radius">
+        {% for r in [5,10,20,50,100] %}
+        <option value="{{ r }}" {% if radius|int == r %}selected{% endif %}>{{ r }} km</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm" style="margin-top:1.4rem;">🔍 Filter</button>
+      <a href="{{ url_for('receiver_view_donations') }}" class="btn btn-outline btn-sm" style="margin-left:0.5rem;margin-top:1.4rem;">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+  <p style="color:var(--muted);font-size:0.88rem;">
+    Showing <strong>{{ items|length }}</strong> donation(s)
+    {% if user_lat %} within <strong>{{ radius }} km</strong>{% endif %}
+  </p>
+</div>
+
+{% if items %}
+  {% for item in items %}
+  {% set d = item.donation %}
+  <div class="listing-card">
+    <div class="listing-card-header">
+      <div>
+        <div class="listing-title">🍛 {{ d.food_items }}</div>
+        <div class="listing-meta">
+          <strong>{{ d.source_name }}</strong>
+          <span class="badge badge-blue" style="margin-left:0.4rem;">{{ d.source_type }}</span>
+          &nbsp;·&nbsp;
+          <span class="badge badge-{{ 'green' if d.status=='available' else 'orange' if d.status=='claimed' else 'red' }}">
+            {{ d.status.upper() }}
+          </span>
+          &nbsp;·&nbsp; Listed {{ d.created_at.strftime('%d %b %Y') }}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        {% if item.distance is not none %}
+        <span class="dist-pill">📍 {{ item.distance }} km away</span>
+        {% endif %}
+        {% if d.expiry_datetime < now() %}
+        <span class="badge badge-red">⏰ EXPIRED</span>
+        {% elif (d.expiry_datetime - now()).total_seconds() < 7200 %}
+        <span class="badge badge-orange">⚡ Expiring Soon</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="listing-grid">
+      <div class="listing-field">
+        <div class="lf-label">Quantity</div>
+        <div class="lf-val">{{ d.quantity }} {{ d.unit }}</div>
+      </div>
+      <div class="listing-field">
+        <div class="lf-label">Prepared At</div>
+        <div class="lf-val">{{ d.prep_datetime.strftime('%d %b %H:%M') }}</div>
+      </div>
+      <div class="listing-field">
+        <div class="lf-label">Expires At</div>
+        <div class="lf-val" style="{% if d.expiry_datetime < now() %}color:var(--red){% elif (d.expiry_datetime - now()).total_seconds() < 7200 %}color:var(--orange){% endif %}">
+          {{ d.expiry_datetime.strftime('%d %b %H:%M') }}
+        </div>
+      </div>
+      <div class="listing-field">
+        <div class="lf-label">Pickup Address</div>
+        <div class="lf-val">{{ d.address[:55] }}{% if d.address|length > 55 %}…{% endif %}</div>
+      </div>
+      {% if d.notes %}
+      <div class="listing-field" style="grid-column:1/-1;">
+        <div class="lf-label">Notes</div>
+        <div class="lf-val">{{ d.notes }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="listing-contact">
+      <span style="font-weight:600;color:var(--dark);">📞 Contact Donor:</span>
+      <a href="tel:{{ d.contact_phone }}">{{ d.contact_phone }}</a>
+      <span style="color:var(--muted);">· {{ d.contact_name }}</span>
+      {% if d.contact_email %}
+      <a href="mailto:{{ d.contact_email }}">✉️ {{ d.contact_email }}</a>
+      {% endif %}
+      <a href="https://www.google.com/maps?q={{ d.latitude }},{{ d.longitude }}" target="_blank" style="margin-left:auto;">
+        🗺️ View on Map
+      </a>
+      <a href="https://wa.me/{{ d.contact_phone|replace('+','') }}" target="_blank" style="color:#25d366;font-weight:600;">
+        💬 WhatsApp
+      </a>
+    </div>
+
+    {% if d.status == 'available' %}
+      {% if d.id in my_claim_donation_ids %}
+      <div style="margin-top:0.8rem;padding:0.7rem 1rem;background:#eafff2;border:1px solid var(--green-pale);border-radius:8px;font-size:0.88rem;color:var(--green);font-weight:600;">
+        ✅ Request already sent — waiting for donor to accept.
+      </div>
+      {% else %}
+      <div style="margin-top:0.8rem;">
+        <button onclick="document.getElementById('req-form-{{ d.id }}').style.display='block';this.style.display='none';"
+                class="btn btn-primary btn-sm">🙋 Request This Donation</button>
+        <div id="req-form-{{ d.id }}" style="display:none;margin-top:0.7rem;">
+          <form method="POST" action="{{ url_for('receiver_request_donation', did=d.id) }}">
+            <div style="display:flex;gap:0.5rem;align-items:flex-end;flex-wrap:wrap;">
+              <div style="flex:1;min-width:200px;">
+                <label style="font-size:0.82rem;color:var(--muted);display:block;margin-bottom:0.3rem;">Message to donor (optional)</label>
+                <input type="text" name="message" placeholder="e.g. We need this for 30 families…"
+                       style="width:100%;padding:0.5rem 0.75rem;border:1px solid var(--border);border-radius:6px;font-size:0.88rem;"/>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Send Request</button>
+              <button type="button" onclick="document.getElementById('req-form-{{ d.id }}').style.display='none';this.closest('div').previousElementSibling.style.display='inline-flex';"
+                      class="btn btn-outline btn-sm">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    {% elif d.status == 'claimed' and d.id in my_claim_donation_ids %}
+    <div style="margin-top:0.8rem;padding:0.7rem 1rem;background:#eafff2;border:1px solid var(--green-pale);border-radius:8px;font-size:0.88rem;color:var(--green);font-weight:600;">
+      🎉 Your request was accepted! Contact the donor to collect.
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state">
+  <span class="icon">🔍</span>
+  <h3>No donations found</h3>
+  <p>Try adjusting filters, changing status, or increasing the search radius.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function detectAndFilter() {
+    if (!navigator.geolocation) { alert('Geolocation not supported.'); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+      document.getElementById('lat-input').value = pos.coords.latitude;
+      document.getElementById('lng-input').value = pos.coords.longitude;
+      document.querySelector('form').submit();
+    }, err => alert('Location error: ' + err.message));
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Receiver Home — Zero Hunger{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>🙏 Welcome, {{ user.name }}!</h1>
+    <p class="page-sub">Manage your food requests below</p>
+  </div>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <a href="{{ url_for('receiver_add') }}" class="btn btn-primary">+ Post Request</a>
+    <a href="{{ url_for('receiver_view_donations') }}" class="btn btn-outline">🍽️ Browse Donations</a>
+  </div>
+</div>
+
+<div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="number">{{ my_requests|length }}</div>
+    <div class="label">Total Requests</div>
+  </div>
+  <div class="stat-card">
+    <div class="number" style="color:#2ecc71;">{{ my_requests|selectattr('status','eq','open')|list|length }}</div>
+    <div class="label">🟢 Open</div>
+  </div>
+  <div class="stat-card">
+    <div class="number" style="color:#2980b9;">{{ my_requests|selectattr('status','eq','fulfilled')|list|length }}</div>
+    <div class="label">✅ Fulfilled</div>
+  </div>
+  <div class="stat-card">
+    <div class="number" style="color:#7f8c8d;">{{ my_requests|selectattr('status','eq','closed')|list|length }}</div>
+    <div class="label">🔒 Closed</div>
+  </div>
+  <div class="stat-card">
+    <div class="number" style="color:#8e44ad;">{{ pending_sent }}</div>
+    <div class="label">🕐 Pending Claims</div>
+  </div>
+  <div class="stat-card">
+    <div class="number" style="color:#27ae60;">{{ fulfilled_claims }}</div>
+    <div class="label">🎉 Claims Accepted</div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:0.5rem;">
+    <h2>My Food Requests</h2>
+    <a href="{{ url_for('receiver_add') }}" class="btn btn-sm btn-primary">+ New Request</a>
+  </div>
+
+  {% if my_requests %}
+    {% for r in my_requests %}
+    <div class="listing-card">
+      <div class="listing-card-header">
+        <div>
+          <div class="listing-title">🙏 {{ r.food_needed }}</div>
+          <div class="listing-meta">
+            {% if r.organization %}<strong>{{ r.organization }}</strong> · {% endif %}
+            {{ r.requester_name }} ·
+            <span class="badge badge-{{ 'green' if r.status=='open' else 'blue' if r.status=='fulfilled' else 'grey' }}">{{ r.status.upper() }}</span>
+            · Posted {{ r.created_at.strftime('%d %b %Y') }}
+          </div>
+        </div>
+        <form method="POST" action="{{ url_for('receiver_delete', rid=r.id) }}"
+              onsubmit="return confirm('Remove this request?')">
+          <button type="submit" class="btn btn-sm btn-outline-red">🗑️ Remove</button>
+        </form>
+      </div>
+
+      <div class="listing-grid">
+        <div class="listing-field">
+          <div class="lf-label">Quantity</div>
+          <div class="lf-val">{{ r.quantity }} {{ r.unit }}</div>
+        </div>
+        <div class="listing-field">
+          <div class="lf-label">Needed By</div>
+          <div class="lf-val">{{ r.needed_by.strftime('%d %b %Y %H:%M') }}</div>
+        </div>
+        <div class="listing-field">
+          <div class="lf-label">Location</div>
+          <div class="lf-val">{{ r.address[:45] }}{% if r.address|length > 45 %}…{% endif %}</div>
+        </div>
+      </div>
+
+      <div class="listing-contact">
+        <span>📞 <a href="tel:{{ r.contact_phone }}">{{ r.contact_phone }}</a></span>
+        {% if r.contact_email %}
+        <span>✉️ <a href="mailto:{{ r.contact_email }}">{{ r.contact_email }}</a></span>
+        {% endif %}
+        <span style="color:var(--muted);font-size:0.82rem;">👤 {{ r.contact_name }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <span class="icon">🙏</span>
+    <h3>No requests yet</h3>
+    <p>Click "Post Request" to let donors know what food you need.</p>
+    <a href="{{ url_for('receiver_add') }}" class="btn btn-primary" style="margin-top:1rem;">+ Post Request</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

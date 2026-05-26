@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>{% block title %}Zero Hunger Platform{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green:       #1a7a4a;
+      --green-light: #2ecc71;
+      --green-pale:  #d4edda;
+      --orange:      #e67e22;
+      --yellow:      #f1c40f;
+      --dark:        #0d1f13;
+      --card:        #f8fdf9;
+      --border:      #d4edda;
+      --text:        #1a2e1a;
+      --muted:       #5a7a5a;
+      --white:       #ffffff;
+      --red:         #e74c3c;
+      --blue:        #2980b9;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: #f0f7f2; color: var(--text); min-height: 100vh; }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--dark);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; position: sticky; top: 0; z-index: 200;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    }
+    .nav-brand {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem;
+      color: var(--green-light); text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .nav-brand span { color: var(--yellow); }
+    .nav-links { display: flex; gap: 0.15rem; align-items: center; flex-wrap: wrap; }
+    .nav-links a {
+      color: #a8d5b5; text-decoration: none; padding: 0.4rem 0.75rem;
+      border-radius: 6px; font-size: 0.88rem; font-weight: 500; transition: all 0.2s;
+    }
+    .nav-links a:hover { background: rgba(46,204,113,0.15); color: var(--green-light); }
+    .nav-role-badge {
+      background: rgba(46,204,113,0.15); color: var(--green-light);
+      border: 1px solid rgba(46,204,113,0.3);
+      border-radius: 20px; padding: 0.25rem 0.75rem; font-size: 0.78rem; font-weight: 600;
+      margin-right: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .nav-logout {
+      background: rgba(231,76,60,0.15) !important; color: #e74c3c !important;
+      border: 1px solid rgba(231,76,60,0.2) !important;
+    }
+    .nav-logout:hover { background: rgba(231,76,60,0.3) !important; }
+
+    /* ── CONTAINER ── */
+    .container { max-width: 1140px; margin: 0 auto; padding: 2rem 1.5rem; }
+    h1, h2, h3 { font-family: 'Syne', sans-serif; }
+    h1 { font-size: 2rem; font-weight: 800; color: var(--dark); }
+    h2 { font-size: 1.35rem; font-weight: 700; color: var(--dark); }
+    h3 { font-size: 1.1rem; font-weight: 700; color: var(--dark); }
+
+    /* ── FLASH ── */
+    .flash-wrap { position: fixed; top: 72px; right: 1.5rem; z-index: 300; display: flex; flex-direction: column; gap: 0.5rem; max-width: 380px; }
+    .flash {
+      padding: 0.9rem 1.2rem 0.9rem 1rem; border-radius: 10px;
+      font-weight: 500; font-size: 0.9rem; border-left: 4px solid;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      animation: slideIn 0.3s ease; position: relative;
+    }
+    @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .flash.success { background: #d4edda; color: #155724; border-color: var(--green); }
+    .flash.warning { background: #fff3cd; color: #856404; border-color: var(--yellow); }
+    .flash.error   { background: #f8d7da; color: #721c24; border-color: var(--red); }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--white); border-radius: 14px; padding: 1.5rem;
+      border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    /* ── STATS GRID ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--white); border-radius: 14px; padding: 1.4rem 1rem; border: 1px solid var(--border); text-align: center; }
+    .stat-card .number { font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800; color: var(--green); line-height: 1; }
+    .stat-card .label  { font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem; }
+
+    /* ── FORMS ── */
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem; color: var(--text); }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--border);
+      border-radius: 8px; font-family: inherit; font-size: 0.95rem;
+      background: var(--card); color: var(--text); transition: border-color 0.2s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(26,122,74,0.1); }
+    .form-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.7rem 1.5rem; border-radius: 8px;
+      font-family: inherit; font-weight: 600; font-size: 0.92rem;
+      cursor: pointer; border: none; text-decoration: none; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--green); color: white; }
+    .btn-primary:hover { background: #155a37; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,122,74,0.3); }
+    .btn-orange  { background: var(--orange); color: white; }
+    .btn-orange:hover { background: #ca6f1e; }
+    .btn-red     { background: var(--red); color: white; }
+    .btn-red:hover { background: #c0392b; }
+    .btn-blue    { background: var(--blue); color: white; }
+    .btn-blue:hover { background: #1a5e8f; }
+    .btn-sm      { padding: 0.4rem 0.85rem; font-size: 0.82rem; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--green); color: var(--green); }
+    .btn-outline:hover { background: var(--green); color: white; }
+    .btn-outline-red { background: transparent; border: 1.5px solid var(--red); color: var(--red); }
+    .btn-outline-red:hover { background: var(--red); color: white; }
+
+    /* ── TABLE ── */
+    .table-wrap { overflow-x: auto; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      background: var(--dark); color: #a8d5b5; padding: 0.75rem 1rem;
+      text-align: left; font-family: 'Syne', sans-serif; font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f0faf4; }
+
+    /* ── BADGES ── */
+    .badge { display: inline-block; padding: 0.22rem 0.65rem; border-radius: 20px; font-size: 0.76rem; font-weight: 700; }
+    .badge-green  { background: #d4edda; color: #155724; }
+    .badge-orange { background: #fde8d0; color: #7d3c00; }
+    .badge-red    { background: #f8d7da; color: #721c24; }
+    .badge-grey   { background: #e9ecef; color: #495057; }
+    .badge-blue   { background: #d1ecf1; color: #0c5460; }
+
+    /* ── DONATION / REQUEST CARD ── */
+    .listing-card {
+      background: var(--white); border-radius: 14px; border: 1px solid var(--border);
+      padding: 1.2rem 1.4rem; margin-bottom: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: box-shadow 0.2s;
+    }
+    .listing-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.1); }
+    .listing-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .listing-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--dark); }
+    .listing-meta  { font-size: 0.83rem; color: var(--muted); margin-top: 0.25rem; }
+    .listing-grid  { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.6rem; margin-top: 1rem; }
+    .listing-field { font-size: 0.84rem; }
+    .listing-field .lf-label { color: var(--muted); font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .listing-field .lf-val   { color: var(--text); font-weight: 500; margin-top: 0.1rem; }
+    .listing-contact {
+      margin-top: 1rem; padding: 0.8rem 1rem; background: #f0faf4;
+      border-radius: 8px; border: 1px solid var(--green-pale);
+      display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
+    }
+    .listing-contact a { color: var(--green); font-weight: 600; text-decoration: none; font-size: 0.88rem; }
+    .listing-contact a:hover { text-decoration: underline; }
+    .dist-pill {
+      background: linear-gradient(135deg, #1a7a4a, #2ecc71);
+      color: white; border-radius: 20px; padding: 0.25rem 0.8rem;
+      font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+    }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      background: var(--white); border-radius: 12px; padding: 1rem 1.2rem;
+      border: 1px solid var(--border); margin-bottom: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;
+    }
+    .filter-bar .form-group { margin: 0; flex: 1; min-width: 140px; }
+    .filter-bar label { font-size: 0.8rem; }
+    .filter-bar input,
+    .filter-bar select { padding: 0.5rem 0.75rem; font-size: 0.88rem; }
+
+    /* ── PAGE HEADER ── */
+    .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.8rem; }
+    .page-header h1 { font-size: 1.7rem; }
+    .page-sub { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+
+    /* ── LOCATION BOX ── */
+    .location-box {
+      background: linear-gradient(135deg, #eafff2, #d4f8e8);
+      border: 1px solid #b7e4c7; border-radius: 12px;
+      padding: 1rem 1.2rem; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .location-box p { font-size: 0.88rem; color: var(--green); font-weight: 500; flex: 1; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 3rem 2rem; color: var(--muted); }
+    .empty-state .icon { font-size: 3.5rem; display: block; margin-bottom: 1rem; }
+    .empty-state h3  { margin-bottom: 0.5rem; color: var(--text); }
+
+    /* ── MAP HINT ── */
+    #map { width: 100%; height: 340px; border-radius: 12px; border: 1.5px solid var(--border); }
+
+    footer { text-align: center; padding: 2.5rem; color: var(--muted); font-size: 0.83rem; margin-top: 3rem; }
+
+    @media (max-width: 640px) {
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+      nav { padding: 0 1rem; }
+      .nav-links a { padding: 0.35rem 0.5rem; font-size: 0.82rem; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">🌱 Zero<span>Hunger</span></a>
+  <div class="nav-links">
+    {% if current_user() %}
+      {% set u = current_user() %}
+      {% if u.role == 'donor' %}
+        <span class="nav-role-badge">🤝 Donor</span>
+        <a href="{{ url_for('donor_home') }}">My Donations</a>
+        <a href="{{ url_for('donor_add') }}">+ Add Donation</a>
+        <a href="{{ url_for('donor_view_requests') }}">View Requests</a>
+      {% elif u.role == 'receiver' %}
+        <span class="nav-role-badge">🙏 Receiver</span>
+        <a href="{{ url_for('receiver_home') }}">My Requests</a>
+        <a href="{{ url_for('receiver_add') }}">+ Add Request</a>
+        <a href="{{ url_for('receiver_view_donations') }}">View Donations</a>
+      {% elif u.role == 'admin' %}
+        <span class="nav-role-badge" style="background:rgba(231,76,60,0.15);color:#e74c3c;border-color:rgba(231,76,60,0.3);">⚙️ Admin</span>
+        <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}" class="nav-logout">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm" style="margin-left:0.5rem;">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="flash-wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<div class="container">
+  {% block content %}{% endblock %}
+</div>
+
+<footer>© 2025 Zero Hunger Platform — Connecting Donors &amp; Receivers to Eliminate Food Waste 🌍</footer>
+
+<script>
+  // Auto-dismiss flash messages after 5s
+  setTimeout(() => {
+    document.querySelectorAll('.flash').forEach(el => {
+      el.style.transition = 'opacity 0.5s';
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 500);
+    });
+  }, 5000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
